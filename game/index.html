@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="RUNG is a daily anagram word ladder: swap letters, visit the waypoint, reach the goal.">
+  <title>RUNG — daily anagram ladder</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="RUNG, daily anagram ladder">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img" aria-label="RUNG">
+            <path d="M7 4v24M25 4v24M7 9h18M7 15h18M7 21h18" />
+          </svg>
+        </span>
+        <span class="brand-name">RUNG</span>
+        <span class="brand-tag">daily anagram ladder</span>
+      </div>
+      <div class="top-actions">
+        <span class="date-chip" id="dateChip">Today</span>
+        <button class="ghost" id="helpBtn" type="button">How to play</button>
+      </div>
+    </header>
+
+    <main class="board">
+      <section class="play" aria-labelledby="playTitle">
+        <div class="meta-row">
+          <span class="pill"><span class="pill-label">Route</span><b id="routeNo">01</b></span>
+          <span class="pill"><span class="pill-label">Par</span><b id="parNo">3</b></span>
+          <span class="pill"><span class="pill-label">Swaps left</span><b id="swapNo">4</b></span>
+        </div>
+
+        <div class="targets" aria-label="Today's route">
+          <div class="target target-start">
+            <span class="target-label">Start</span>
+            <b id="startWord">CRATE</b>
+          </div>
+          <span class="target-link" aria-hidden="true"></span>
+          <div class="target target-via" id="viaCard">
+            <span class="target-label"><span aria-hidden="true">◆</span> Waypoint</span>
+            <b id="viaWord">CARET</b>
+          </div>
+          <span class="target-link" aria-hidden="true"></span>
+          <div class="target target-goal">
+            <span class="target-label"><span aria-hidden="true">⚑</span> Goal</span>
+            <b id="goalWord">CATER</b>
+          </div>
+        </div>
+
+        <div class="current-card">
+          <div class="current-heading">
+            <h1 id="playTitle">Your rung</h1>
+            <span>swap two letters</span>
+          </div>
+          <div class="tiles" id="tiles" role="group" aria-label="Current word. Use left and right arrows, then Space."></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="budget-row" aria-label="Swap budget">
+          <div class="pips" id="pips"></div>
+          <span class="budget-note" id="budgetNote">1 spare swap</span>
+        </div>
+
+        <div class="controls">
+          <button class="solid" id="undoBtn" type="button">Undo <kbd>U</kbd></button>
+          <button class="ghost" id="retryBtn" type="button">Retry <kbd>R</kbd></button>
+          <button class="ghost" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Route and word bank">
+        <section class="panel route-panel">
+          <div class="panel-head">
+            <h2>Your route</h2>
+            <span class="small" id="routeCount">1 rung</span>
+          </div>
+          <ol class="route-list" id="routeList"></ol>
+          <p class="panel-note" id="routeNote">Visit the waypoint before the goal.</p>
+        </section>
+
+        <section class="panel bank-panel">
+          <div class="panel-head">
+            <h2>Word bank</h2>
+            <span class="small" id="bankCount">5 words</span>
+          </div>
+          <p class="panel-note">Same letters, any order. Only these words count as rungs.</p>
+          <div class="bank-list" id="bankList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span><kbd>←</kbd><kbd>→</kbd> move</span>
+      <span><kbd>Space</kbd> pick / swap</span>
+      <span><kbd>U</kbd> undo</span>
+      <span><kbd>R</kbd> retry</span>
+      <span><kbd>H</kbd> rules</span>
+      <span class="footer-note">One route a day. Resets 00:00 UTC.</span>
+    </footer>
+  </div>
+
+  <div class="overlay help-overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <div class="help-top">
+        <div class="help-intro">
+          <div class="kicker">A daily word puzzle</div>
+          <h1 id="helpTitle">RUNG</h1>
+          <p class="tagline">Swap the letters. Rebuild the route.</p>
+          <p class="lede">Every rung uses the same letters in a new order. Trade two tiles, make a word from today's bank, and travel from the start to the goal through the waypoint.</p>
+          <div class="example" aria-label="Example ladder">
+            <span class="example-word">CRATE</span>
+            <span class="example-arrow" aria-hidden="true">→</span>
+            <span class="example-word">CARTE</span>
+            <span class="example-arrow" aria-hidden="true">→</span>
+            <span class="example-word">CARET</span>
+          </div>
+          <div class="today-line">
+            <span class="today-dot" aria-hidden="true"></span>
+            <span>Today's route</span>
+            <b id="helpToday">CRATE → CARET → CATER</b>
+          </div>
+        </div>
+        <div class="rules">
+          <article class="rule">
+            <span class="rule-icon" aria-hidden="true">⇄</span>
+            <div><h3>Swap, don't spell</h3><p>Click two letter tiles, or use <kbd>←</kbd><kbd>→</kbd> and <kbd>Space</kbd>. Only swaps that make a bank word count.</p></div>
+          </article>
+          <article class="rule">
+            <span class="rule-icon" aria-hidden="true">◆</span>
+            <div><h3>Hit the waypoint</h3><p>Your route must land on the waypoint before it can finish on the goal.</p></div>
+          </article>
+          <article class="rule">
+            <span class="rule-icon" aria-hidden="true">◒</span>
+            <div><h3>Mind the budget</h3><p>You get one spare swap over par. Undo refunds the last swap; retry starts fresh.</p></div>
+          </article>
+          <div class="controls-line">
+            <span><b>Mouse</b> click two tiles</span>
+            <span><b>Keyboard</b> arrows, Space, U, R, H</span>
+          </div>
+          <button class="solid start-btn" id="startBtn" type="button">Start today's route</button>
+        </div>
+      </div>
+      <p class="help-foot">An original offline word game. No account, no network, no timer.</p>
+    </div>
+  </div>
+
+  <div class="overlay win-overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+    <div class="win-card">
+      <div class="win-badge" id="winBadge">PERFECT LINE</div>
+      <h1 id="winTitle">Route rebuilt.</h1>
+      <p class="win-sub" id="winSub">You reached the goal through the waypoint.</p>
+      <div class="win-ladder" id="winLadder"></div>
+      <div class="win-stats">
+        <div><span>Swaps</span><b id="winSwaps">3</b></div>
+        <div><span>Par</span><b id="winPar">3</b></div>
+        <div><span>Bank</span><b id="winBank">5</b></div>
+      </div>
+      <div class="win-actions">
+        <button class="solid" id="againBtn" type="button">Play again</button>
+        <button class="ghost" id="winHelpBtn" type="button">How to play</button>
+      </div>
+      <p class="win-foot">A new route arrives at 00:00 UTC.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
