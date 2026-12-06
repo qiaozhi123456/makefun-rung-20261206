@@ -1,9 +1,10 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const root = process.cwd();
+const root = fileURLToPath(new URL('.', import.meta.url));
 
 mkdirSync(out, { recursive: true });
 rmSync(join(out, 'game'), { recursive: true, force: true });
